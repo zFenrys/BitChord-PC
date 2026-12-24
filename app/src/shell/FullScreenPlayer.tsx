@@ -891,7 +891,7 @@ export function FullScreenPlayer() {
           }
           aria-label="Player"
         >
-          <div ref={artSlotRef} className={`w-(--art)${column ? ' max-md:hidden' : ''}${theater ? ' hidden' : ''}`}>
+          <div ref={artSlotRef} data-wheel-volume className={`w-(--art)${column ? ' max-md:hidden' : ''}${theater ? ' hidden' : ''}`}>
             <div ref={artFlyRef} className="origin-center">
               {/* Shrinks a touch while paused, as Apple's does. Beside a column, a music video plays here at 16:9. */}
               <div

@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BackwardIcon,
   ForwardIcon,
@@ -23,6 +23,7 @@ import { Lcd } from './Lcd';
 import { warmMeshBackdrop } from './MeshBackdrop';
 import { applyPlayerBarMixStyle, prefersReducedMotion, subscribeMixFrame } from './mixSync';
 import { fadeForVolume, VOLUME_LEAVE_GRACE_MS, VolumeControl } from './VolumeControl';
+import { WheelVolume } from './WheelVolume';
 import { useVersionSwitching } from './VersionSheen';
 
 const control = 'grid place-items-center rounded-[6px] transition-colors disabled:opacity-40';
@@ -71,6 +72,15 @@ export function PlayerBar() {
   const [pressed, setPressed] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const volumeHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The wheel on the bar opens the slider, so the level shows there for a moment.
+  const showBarVolume = useCallback(() => {
+    if (volumeHideTimerRef.current) clearTimeout(volumeHideTimerRef.current);
+    setVolumeOpen(true);
+    volumeHideTimerRef.current = setTimeout(() => {
+      volumeHideTimerRef.current = null;
+      setVolumeOpen(false);
+    }, 1200);
+  }, []);
   const revealRafRef = useRef<number>(0);
   const pillMixRef = useRef<HTMLDivElement>(null);
 
@@ -160,7 +170,8 @@ export function PlayerBar() {
       data-panel-open={sidePanel !== null}
     >
       {/* Untransformed wrapper so FullScreenPlayer always measures the resting pill bounds. */}
-      <div data-player-pill className="relative h-(--player-pill-height) w-[min(668px,100%)] rounded-pill">
+      <WheelVolume onBarStep={showBarVolume} />
+      <div data-player-pill data-wheel-volume className="relative h-(--player-pill-height) w-[min(668px,100%)] rounded-pill">
         <div
           data-pill-catching={catching || undefined}
           onAnimationEnd={() => setCatching(false)}
