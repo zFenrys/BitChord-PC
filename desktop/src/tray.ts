@@ -129,8 +129,19 @@ app.on('before-quit', letGo);
 app.whenReady().then(() => powerMonitor.on('shutdown', letGo));
 export const onSessionEnd = letGo;
 
-/** tray.png, with tray@2x.png and tray@3x.png picked up for high-density screens. */
-const trayImage = () => nativeImage.createFromPath(join(__dirname, '..', 'build', 'tray.png'));
+const loadImage = (name: string) => nativeImage.createFromPath(join(__dirname, '..', 'build', name));
+
+/**
+ * tray.png, with tray@2x.png and tray@3x.png picked up for high-density screens.
+ * On Linux, tray-playing.png and tray-paused.png follow playback when present.
+ */
+function trayImage(): Electron.NativeImage {
+  if (process.platform === 'linux' && playbackState.hasTrack) {
+    const image = loadImage(playbackState.playing ? 'tray-playing.png' : 'tray-paused.png');
+    if (!image.isEmpty()) return image;
+  }
+  return loadImage('tray.png');
+}
 
 function showWindow(window: BrowserWindow | null, create: () => void): void {
   if (!window || window.isDestroyed()) return create();
@@ -496,7 +507,24 @@ function toggleTrayPopup(): void {
 function refreshTrayMenu(): void {
   if (!tray) return;
   tray.setToolTip(formatTrayTooltip(playbackState));
+  // Linux trays have no right-click event: they need a native menu.
+  if (process.platform === 'linux') {
+    tray.setImage(trayImage());
+    tray.setContextMenu(Menu.buildFromTemplate(nativeMenuTemplate()));
+  }
   pushPopupState();
+}
+
+function nativeMenuTemplate(): MenuItemConstructorOptions[] {
+  return buildTrayMenuTemplate(playbackState, {
+    windowVisible: isWindowVisible(trayWindowGetter?.() ?? null),
+    onAction: sendTrayAction,
+    onShow: () => {
+      if (trayWindowCreator) showWindow(trayWindowGetter?.() ?? null, trayWindowCreator);
+    },
+    onHide: () => trayWindowGetter?.()?.hide(),
+    onQuit: () => app.quit(),
+  });
 }
 
 function buildTray(getWindow: () => BrowserWindow | null, create: () => void): Tray {
@@ -505,9 +533,17 @@ function buildTray(getWindow: () => BrowserWindow | null, create: () => void): T
   const icon = new Tray(trayImage());
   tray = icon;
   refreshTrayMenu();
+  if (process.platform === 'linux') {
+    // Left click plays or pauses; the window opens from the menu.
+    icon.on('click', () => {
+      if (playbackState.hasTrack) sendTrayAction('togglePlay');
+      else showWindow(getWindow(), create);
+    });
+    return icon;
+  }
   ensureTrayPopup();
 
-  // Left click restores BitChord on Windows/Linux (or toggles the glass menu on macOS);
+  // Left click restores BitChord on Windows (or toggles the glass menu on macOS);
   // right click always opens the custom BitChord glass tray menu.
   icon.on('click', () => {
     if (process.platform === 'darwin') {
@@ -605,6 +641,3 @@ export function closeToTray(window: BrowserWindow, event: Electron.Event): void 
     await settingsStore().set({ trayHintShown: true });
   })();
 }
-
-// Keep Menu referenced only for optional native menu template builders/tests.
-void Menu;
