@@ -15,6 +15,7 @@ import { installEngine, type RequestContext } from './dnr';
 import { releaseMemoryWhileHidden } from './memory';
 import { attachTrayWindow, closeToTray, flushDesktopSettings, onSessionEnd, resolveTrayRpc, sendTrayAction, settingsNow, setUpTray, updateTrayPlayback } from './tray';
 import { kdeAccent } from './kdeAccent';
+import { registerVolumeShortcuts } from './volumeShortcuts';
 import { notifyTrackChange } from './trackNotifications';
 import { setUpThumbar, type ThumbarController } from './thumbar';
 import { ensureAppFolders } from './appPaths';
@@ -89,6 +90,8 @@ app.userAgentFallback = chromeUserAgent();
 // runs it at a lower priority (on Windows 11, in efficiency mode): Automix's
 // analysis of a song took 172 s instead of 70 s, and its memory stayed up
 // for as long.
+// Wayland only hands out global shortcuts through the desktop portal.
+if (process.platform === 'linux') app.commandLine.appendSwitch('enable-features', 'GlobalShortcutsPortal');
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
@@ -356,6 +359,7 @@ app.on('second-instance', (_event, argv) => {
 /** The page's Settings → Desktop section (app/src/desktop.ts, through preload.ts). */
 async function serveDesktopSettings(): Promise<void> {
   const update = await setUpTray(() => mainWindow, createMainWindow);
+  if (process.platform === 'linux') registerVolumeShortcuts();
   const deviceHeading = detectDesktopLogHeading(app.getVersion());
   ipcMain.handle('bitchord-desktop:kde-accent', (event) => (fromPage(event) ? kdeAccent() : null));
   ipcMain.handle('bitchord-desktop:settings', (event) => (fromPage(event) ? settingsNow() : null));
