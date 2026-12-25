@@ -91,6 +91,7 @@ app.userAgentFallback = chromeUserAgent();
 // analysis of a song took 172 s instead of 70 s, and its memory stayed up
 // for as long.
 // Wayland only hands out global shortcuts through the desktop portal.
+for (const out of [process.stdout, process.stderr]) out.on('error', () => {});
 if (process.platform === 'linux') app.commandLine.appendSwitch('enable-features', 'GlobalShortcutsPortal');
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
@@ -101,6 +102,7 @@ app.commandLine.appendSwitch('disable-background-timer-throttling');
 // minutes. Measured: 273 MB → 123 MB in the page's process.
 app.commandLine.appendSwitch('js-flags', '--expose-gc');
 
+for (const out of [process.stdout, process.stderr]) out.on('error', () => {});
 if (!app.requestSingleInstanceLock()) app.quit();
 
 let mainWindow: BrowserWindow | null = null;

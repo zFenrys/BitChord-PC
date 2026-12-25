@@ -50,6 +50,7 @@ linux:
   # The package name (@bitchord/desktop) can't name a file; Linux programs are lowercase.
   # Its own names, so this build never clashes with another BitChord's menu entry.
   executableName: bitchord-pc
+  icon: build/icons
   syncDesktopName: true
   desktop:
     entry:
