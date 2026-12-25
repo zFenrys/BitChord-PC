@@ -145,6 +145,8 @@ app.on('before-quit', letGo);
 app.whenReady().then(() => powerMonitor.on('shutdown', letGo));
 export const onSessionEnd = letGo;
 
+import { createSniTray, type SniTray } from './sniTray';
+
 const loadImage = (name: string) => nativeImage.createFromPath(join(__dirname, '..', 'build', name));
 
 /**
@@ -523,11 +525,8 @@ function toggleTrayPopup(): void {
 function refreshTrayMenu(): void {
   if (!tray) return;
   tray.setToolTip(formatTrayTooltip(playbackState));
-  // Linux trays have no right-click event: they need a native menu.
-  if (process.platform === 'linux') {
-    tray.setImage(trayImage());
-    tray.setContextMenu(Menu.buildFromTemplate(nativeMenuTemplate()));
-  }
+  // Linux has our own tray icon, with a D-Bus menu.
+  if (process.platform === 'linux') (tray as unknown as SniTray).update(trayImage(), nativeMenuTemplate());
   pushPopupState();
 }
 
@@ -546,17 +545,28 @@ function nativeMenuTemplate(): MenuItemConstructorOptions[] {
 function buildTray(getWindow: () => BrowserWindow | null, create: () => void): Tray {
   trayWindowGetter = getWindow;
   trayWindowCreator = create;
+  if (process.platform === 'linux') {
+    trayWindowGetter = getWindow;
+    trayWindowCreator = create;
+    const sni = createSniTray(trayImage(), {
+      activate: () => {
+        if (playbackState.hasTrack) sendTrayAction('togglePlay');
+        else showWindow(getWindow(), create);
+      },
+      middleClick: () => {
+        const window = getWindow();
+        if (isWindowVisible(window)) window?.hide();
+        else showWindow(window, create);
+      },
+      wheel: (up) => sendTrayAction(up ? 'volumeUp' : 'volumeDown'),
+    });
+    sni.update(trayImage(), nativeMenuTemplate());
+    return sni as unknown as Tray;
+  }
+
   const icon = new Tray(trayImage());
   tray = icon;
   refreshTrayMenu();
-  if (process.platform === 'linux') {
-    // Left click plays or pauses; the window opens from the menu.
-    icon.on('click', () => {
-      if (playbackState.hasTrack) sendTrayAction('togglePlay');
-      else showWindow(getWindow(), create);
-    });
-    return icon;
-  }
   ensureTrayPopup();
 
   // Left click restores BitChord on Windows (or toggles the glass menu on macOS);

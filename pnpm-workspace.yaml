@@ -18,5 +18,6 @@ allowBuilds:
   # NSIS build doesn't use.
   esbuild: true
   electron-winstaller: false
+  usocket: false
 patchedDependencies:
   '@uimaxbai/am-lyrics@1.8.2': patches/@uimaxbai__am-lyrics@1.8.2.patch

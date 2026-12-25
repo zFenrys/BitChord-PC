@@ -39,7 +39,7 @@ if (process.argv.includes('--with-app')) {
 const common = {
   bundle: true,
   sourcemap: true,
-  external: ['electron'],
+  external: ['electron', 'usocket', 'x11'],
   logLevel: 'info',
   define: {
     __BRIDGE_VERSION__: JSON.stringify(extensionPackage.version),
