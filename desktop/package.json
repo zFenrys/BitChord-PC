@@ -1,6 +1,7 @@
 {
   "name": "@bitchord/desktop",
   "private": true,
+  "desktopName": "bitchord-pc.desktop",
   "version": "1.11.0",
   "description": "BitChord for Windows, macOS and Linux",
   "author": "Kushagra Singh",

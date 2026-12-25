@@ -31,7 +31,7 @@ const release = (extra: Record<string, unknown> = {}) => ({
 
 describe('updateRelease', () => {
   it('reads releases from the BitChord-PC repository only', () => {
-    expect(LATEST_RELEASE_API).toBe('https://api.github.com/repos/TeamBitChord/BitChord-PC/releases/latest');
+    expect(LATEST_RELEASE_API).toBe('https://api.github.com/repos/zFenrys/BitChord-PC/releases/latest');
   });
 
   it('compares versions numerically, padding missing parts', () => {
@@ -104,5 +104,15 @@ describe('updateRelease', () => {
     const update = readRelease(release({ assets: [] }), '1.11.0', 'nsis', 'x64');
     expect(update?.asset).toBeNull();
     expect(update?.releaseUrl).toContain('TeamBitChord/BitChord-PC');
+  });
+});
+
+describe('fork versions', () => {
+  it('orders the fork counter', () => {
+    expect(isNewer('1.11.0-fork.2', '1.11.0-fork.1')).toBe(true);
+    expect(isNewer('1.11.0-fork.1', '1.11.0-fork.2')).toBe(false);
+    expect(isNewer('1.12.0-fork.1', '1.11.0-fork.9')).toBe(true);
+    expect(isNewer('1.11.0-fork.1', '1.11.0-fork.1.local.abc')).toBe(true);
+    expect(tagNamesVersion('v1.11.0-fork.2', '1.11.0-fork.1')).toBe(false);
   });
 });

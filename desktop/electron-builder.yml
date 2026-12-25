@@ -48,7 +48,12 @@ mac:
 
 linux:
   # The package name (@bitchord/desktop) can't name a file; Linux programs are lowercase.
-  executableName: bitchord
+  # Its own names, so this build never clashes with another BitChord's menu entry.
+  executableName: bitchord-pc
+  syncDesktopName: true
+  desktop:
+    entry:
+      Name: BitChord PC
   category: AudioVideo;Audio;Player
   maintainer: Kushagra Singh
   synopsis: Music player for YouTube Music

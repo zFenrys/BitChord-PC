@@ -35,6 +35,7 @@ const INSTALL_HINT: Record<UpdateSnapshot['installKind'], string> = {
   dmg: 'BitChord will close and open the installer. Drag BitChord into Applications to replace this version.',
   appimage: 'BitChord will restart on the new version.',
   deb: 'Your package installer will open to finish the update.',
+  rpm: 'Install opens the package in your software manager.',
 };
 
 export function UpdateDialog({ snapshot, onClose }: { snapshot: UpdateSnapshot; onClose: () => void }) {

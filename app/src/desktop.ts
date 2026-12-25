@@ -315,7 +315,7 @@ export interface UpdateSnapshot {
   available: AvailableUpdate | null;
   download: UpdateDownload;
   /** How Install works here: nsis (Windows), dmg (macOS), appimage or deb (Linux). */
-  installKind: 'nsis' | 'dmg' | 'appimage' | 'deb';
+  installKind: 'nsis' | 'dmg' | 'appimage' | 'deb' | 'rpm';
 }
 
 export const desktop: DesktopApi | null =

@@ -9,7 +9,7 @@
  * version numbers and never a desktop installer to update to.
  */
 
-export const UPDATE_REPO = 'TeamBitChord/BitChord-PC';
+export const UPDATE_REPO = 'zFenrys/BitChord-PC';
 export const LATEST_RELEASE_API = `https://api.github.com/repos/${UPDATE_REPO}/releases/latest`;
 export const RELEASES_PAGE = `https://github.com/${UPDATE_REPO}/releases/latest`;
 
@@ -23,7 +23,17 @@ export interface UpdateAsset {
 }
 
 /** How this copy of the app was installed, which decides the installer it takes. */
-export type InstallKind = 'nsis' | 'dmg' | 'appimage' | 'deb';
+export type InstallKind = 'nsis' | 'dmg' | 'appimage' | 'deb' | 'rpm';
+
+/** 1.11.0-fork.2 reads as 1.11.0.2: the fork's counter is a fourth number. */
+function withForkCounter(value: string): string {
+  return value.replace(/^(\d+(?:\.\d+)*)-fork\.(\d+)\.?(.*)$/, (_, base: string, n: string, rest: string) => {
+    const parts = base.split('.');
+    while (parts.length < 3) parts.push('0');
+    // Anything after the counter (.local, .test) marks a build older than the release.
+    return [...parts, n].join('.') + (rest ? `-${rest}` : '');
+  });
+}
 
 export interface AvailableUpdate {
   /** The release's tag without its `v`, as GitHub shows it: `1.12`. */
@@ -41,7 +51,7 @@ interface ParsedVersion {
 }
 
 function parseVersion(raw: string): ParsedVersion {
-  const value = raw.trim().replace(/^v/i, '');
+  const value = withForkCounter(raw.trim().replace(/^v/i, ''));
   const dash = value.indexOf('-');
   const base = dash >= 0 ? value.slice(0, dash) : value;
   return { parts: base.split('.').map((part) => Number.parseInt(part, 10) || 0), preRelease: dash >= 0 };
@@ -76,6 +86,8 @@ function assetPatterns(kind: InstallKind, arch: string): RegExp[] {
       return arch === 'x64' ? [/-linux-x86_64\.AppImage$/i] : [];
     case 'deb':
       return arch === 'x64' ? [/-linux-amd64\.deb$/i] : [];
+    case 'rpm':
+      return arch === 'x64' ? [/-linux-x86_64\.rpm$/i] : [];
   }
 }
 
@@ -109,7 +121,7 @@ export function pickAsset(assets: unknown, kind: InstallKind, arch: string): Upd
  * '1.11.0' all give [1, 11] / [1, 11, 0]. Null when the tag names no number.
  */
 export function tagVersion(tag: string): number[] | null {
-  const found = tag.match(/\d+(?:\.\d+)*/);
+  const found = withForkCounter(tag.replace(/^v/i, '')).match(/\d+(?:\.\d+)*/);
   return found ? found[0].split('.').map((part) => Number.parseInt(part, 10) || 0) : null;
 }
 
