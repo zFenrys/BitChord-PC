@@ -82,6 +82,7 @@ contextBridge.exposeInMainWorld('bitchordDesktop', {
       title: string | null;
       artist: string | null;
       artworkUrl: string | null;
+      album?: string | null;
     }) => ipcRenderer.send('bitchord-playback:tray', state),
     onTrayAction: (
       callback: (

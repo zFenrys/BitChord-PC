@@ -14,6 +14,7 @@ import { installRules } from '../../extension/lib/rules';
 import { installEngine, type RequestContext } from './dnr';
 import { releaseMemoryWhileHidden } from './memory';
 import { attachTrayWindow, closeToTray, flushDesktopSettings, onSessionEnd, resolveTrayRpc, settingsNow, setUpTray, updateTrayPlayback } from './tray';
+import { notifyTrackChange } from './trackNotifications';
 import { setUpThumbar, type ThumbarController } from './thumbar';
 import { ensureAppFolders } from './appPaths';
 import { detectDesktopLogHeading } from './deviceInfo';
@@ -437,7 +438,9 @@ app.whenReady().then(async () => {
     if (fromPage(event)) thumbar?.update(state);
   });
   ipcMain.on('bitchord-playback:tray', (event, state: unknown) => {
-    if (fromPage(event)) updateTrayPlayback(state);
+    if (!fromPage(event)) return;
+    updateTrayPlayback(state);
+    void notifyTrackChange(state, settingsNow(), mainWindow);
   });
   ipcMain.on('bitchord-playback:tray-rpc-result', (event, result: unknown) => {
     if (fromPage(event)) resolveTrayRpc(result);

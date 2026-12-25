@@ -26,6 +26,11 @@ export interface DesktopSettings {
   bitPerfectAudio: boolean;
   bitPerfectDeviceId: string | null;
   bitPerfectAutoExternalOnly: boolean;
+  notifyTrackChange: boolean;
+  notifyOnlyUnfocused: boolean;
+  notifyArtist: boolean;
+  notifyAlbum: boolean;
+  notifyCover: boolean;
 }
 
 export type TrayRepeatMode = 'off' | 'all' | 'one';
@@ -82,6 +87,11 @@ const DEFAULTS: DesktopSettings = {
   bitPerfectAudio: false,
   bitPerfectDeviceId: null,
   bitPerfectAutoExternalOnly: true,
+  notifyTrackChange: true,
+  notifyOnlyUnfocused: true,
+  notifyArtist: true,
+  notifyAlbum: true,
+  notifyCover: true,
 };
 const TRAY_POPUP_WIDTH = 268;
 const TRAY_POPUP_DEFAULT_HEIGHT = 290;
@@ -572,6 +582,11 @@ export async function setUpTray(
       ...(typeof change.bitPerfectAutoExternalOnly === 'boolean' && {
         bitPerfectAutoExternalOnly: change.bitPerfectAutoExternalOnly,
       }),
+      ...(typeof change.notifyTrackChange === 'boolean' && { notifyTrackChange: change.notifyTrackChange }),
+      ...(typeof change.notifyOnlyUnfocused === 'boolean' && { notifyOnlyUnfocused: change.notifyOnlyUnfocused }),
+      ...(typeof change.notifyArtist === 'boolean' && { notifyArtist: change.notifyArtist }),
+      ...(typeof change.notifyAlbum === 'boolean' && { notifyAlbum: change.notifyAlbum }),
+      ...(typeof change.notifyCover === 'boolean' && { notifyCover: change.notifyCover }),
       ...('bitPerfectDeviceId' in change && {
         bitPerfectDeviceId:
           typeof change.bitPerfectDeviceId === 'string' && change.bitPerfectDeviceId.trim()

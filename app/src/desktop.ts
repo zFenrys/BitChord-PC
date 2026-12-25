@@ -18,6 +18,12 @@ export interface DesktopSettings {
   bitPerfectDeviceId?: string | null;
   /** When auto-selecting, only engage exclusive mode if an external DAC / speaker / headphone is active. */
   bitPerfectAutoExternalOnly?: boolean;
+  /** Track change notifications and what they show. */
+  notifyTrackChange?: boolean;
+  notifyOnlyUnfocused?: boolean;
+  notifyArtist?: boolean;
+  notifyAlbum?: boolean;
+  notifyCover?: boolean;
 }
 
 /** Bit-Perfect is Windows-only (WASAPI Exclusive). */
@@ -150,6 +156,7 @@ export interface TrayState extends ThumbarState {
   title: string | null;
   artist: string | null;
   artworkUrl: string | null;
+  album?: string;
 }
 
 export interface TrayPlaylistOption {

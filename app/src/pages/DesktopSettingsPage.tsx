@@ -1,8 +1,16 @@
-import { Monitor } from 'lucide-react';
+import { Bell, Monitor } from 'lucide-react';
 import { PageHeader } from '@/components/PageHeader';
 import { desktop, useDesktopSettings, useSetDesktopSettings } from '@/desktop';
 import { Toggle } from './IntegrationSettings';
 import { settingsUi } from './settingsStyles';
+
+const NOTIFICATION_OPTIONS = [
+  ['notifyTrackChange', 'Notify on Track Change'],
+  ['notifyOnlyUnfocused', 'Only When BitChord Is Unfocused'],
+  ['notifyArtist', 'Show Artist'],
+  ['notifyAlbum', 'Show Album'],
+  ['notifyCover', 'Show Cover'],
+] as const;
 
 /** Desktop app window and tray/menu bar behaviour. */
 export default function DesktopSettingsPage() {
@@ -26,6 +34,17 @@ export default function DesktopSettingsPage() {
             checked={settings.data?.closeToTray ?? true}
             onChange={(on) => set.mutate({ closeToTray: on })}
           />
+        </section>
+        <section className={settingsUi.group}>
+          {NOTIFICATION_OPTIONS.map(([key, label]) => (
+            <Toggle
+              key={key}
+              label={label}
+              icon={<Bell size={18} />}
+              checked={settings.data?.[key] ?? true}
+              onChange={(on) => set.mutate({ [key]: on })}
+            />
+          ))}
         </section>
       </div>
     </div>
