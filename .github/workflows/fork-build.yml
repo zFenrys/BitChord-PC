@@ -1,10 +1,12 @@
 name: Fork build
 
-# test: build di prova (artifact). main: release in bozza.
-# "[skip release]" nel messaggio del commit: solo artifact anche su main.
+# main: release in bozza con il numero successivo (le bozze vecchie vengono tolte).
+# test: prerelease "test-latest", sempre sostituita, più artifact per 30 giorni.
+# "[skip release]" nel messaggio del commit: non builda.
 on:
   push:
     branches: [main, test]
+    paths-ignore: ['**.md']
   workflow_dispatch:
 
 concurrency:
@@ -16,7 +18,11 @@ permissions:
 
 jobs:
   linux:
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip release]') }}
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,20 +47,26 @@ jobs:
 
       - run: ./build.sh "${{ steps.v.outputs.version }}"
 
+      - name: Release in bozza (main)
+        if: github.ref_name == 'main'
+        env:
+          TAG: v${{ steps.v.outputs.version }}
+        run: |
+          for t in $(gh release list --limit 50 --json tagName,isDraft -q '.[] | select(.isDraft) | .tagName'); do
+            gh release delete "$t" --yes
+          done
+          gh release create "$TAG" dist/* --draft --target "$GITHUB_SHA" --title "BitChord $TAG" --generate-notes
+
+      - name: Build di prova (test)
+        if: github.ref_name != 'main'
+        run: |
+          gh release delete test-latest --yes --cleanup-tag || true
+          gh release create test-latest dist/* --prerelease --target "$GITHUB_SHA" \
+            --title "Test build ${{ steps.v.outputs.version }}" --notes "Ultima build del branch test."
+
       - uses: actions/upload-artifact@v4
+        if: github.ref_name != 'main'
         with:
           name: BitChord-${{ steps.v.outputs.version }}
           path: dist/*
-          if-no-files-found: error
-
-      - name: Release in bozza
-        if: github.ref_name == 'main' && !contains(github.event.head_commit.message, '[skip release]')
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: v${{ steps.v.outputs.version }}
-        run: |
-          # Una bozza non pubblicata con lo stesso numero viene sostituita
-          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null)" = true ]; then
-            gh release delete "$TAG" --yes
-          fi
-          gh release create "$TAG" dist/* --draft --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          retention-days: 30
