@@ -67,6 +67,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: github.ref_name != 'main'
         with:
-          name: BitChord-${{ steps.v.outputs.version }}
+          name: BitChord-linux
           path: dist/*
           retention-days: 30
