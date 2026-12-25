@@ -13,7 +13,7 @@ import { LYRIC_ORIGINS } from '../../extension/lib/lyricHosts';
 import { installRules } from '../../extension/lib/rules';
 import { installEngine, type RequestContext } from './dnr';
 import { releaseMemoryWhileHidden } from './memory';
-import { attachTrayWindow, closeToTray, flushDesktopSettings, onSessionEnd, resolveTrayRpc, settingsNow, setUpTray, updateTrayPlayback } from './tray';
+import { attachTrayWindow, closeToTray, flushDesktopSettings, onSessionEnd, resolveTrayRpc, sendTrayAction, settingsNow, setUpTray, updateTrayPlayback } from './tray';
 import { kdeAccent } from './kdeAccent';
 import { notifyTrackChange } from './trackNotifications';
 import { setUpThumbar, type ThumbarController } from './thumbar';
@@ -344,7 +344,14 @@ function showMainWindow(): void {
   mainWindow.focus();
 }
 
-app.on('second-instance', showMainWindow);
+// `--volume-up` / `--volume-down` from a second launch only change the volume, so
+// the desktop's own custom shortcuts can drive it (also on Wayland).
+app.on('second-instance', (_event, argv) => {
+  console.log('SECONDA ISTANZA', argv.filter((a) => a.startsWith('--volume')), Boolean(mainWindow));
+  if (argv.includes('--volume-up')) sendTrayAction('volumeUp');
+  else if (argv.includes('--volume-down')) sendTrayAction('volumeDown');
+  else showMainWindow();
+});
 
 /** The page's Settings → Desktop section (app/src/desktop.ts, through preload.ts). */
 async function serveDesktopSettings(): Promise<void> {

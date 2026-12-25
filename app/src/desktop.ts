@@ -138,6 +138,8 @@ export type TrayAction =
   | 'repeatAll'
   | 'repeatOne'
   | 'toggleMute'
+  | 'volumeUp'
+  | 'volumeDown'
   | 'toggleLike'
   | 'startRadio'
   | 'openArtist'

@@ -1,3 +1,5 @@
+import { wheelStep } from '@/shell/wheelStep';
+import { nextVolumeFromWheel } from '@/shell/wheelVolume';
 import type { DetectedExtension } from '@bitchord/shared/bridge';
 import { useEffect, useRef } from 'react';
 import {
@@ -520,6 +522,10 @@ export function useDesktopPlaybackSync(onNavigate?: (to: string) => void): void 
       else if (action === 'repeatAll') setRepeat('all');
       else if (action === 'repeatOne') setRepeat('one');
       else if (action === 'toggleMute') toggleMute();
+      else if (action === 'volumeUp' || action === 'volumeDown') {
+        const { volume, muted, setVolume } = usePlayer.getState();
+        setVolume(nextVolumeFromWheel(muted ? 0 : volume, action === 'volumeUp' ? -1 : 1, wheelStep()));
+      }
       else if (action === 'toggleLike') {
         const videoId = nowPlaying?.videoId;
         if (!signedIn || !videoId || videoId.startsWith('src:')) return;

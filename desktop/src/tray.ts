@@ -47,6 +47,8 @@ export type TrayPlaybackAction =
   | 'repeatAll'
   | 'repeatOne'
   | 'toggleMute'
+  | 'volumeUp'
+  | 'volumeDown'
   | 'toggleLike'
   | 'startRadio'
   | 'openArtist'
@@ -320,7 +322,7 @@ export function buildTrayMenuTemplate(
   return items;
 }
 
-function sendTrayAction(action: TrayPlaybackAction): void {
+export function sendTrayAction(action: TrayPlaybackAction): void {
   const win = trayWindowGetter?.();
   if (!win || win.isDestroyed()) return;
   win.webContents.send('bitchord-playback:tray-action', action);
