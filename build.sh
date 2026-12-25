@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Crea i pacchetti Linux (RPM + AppImage) in dist/.
 #
-# Uso: ./build.sh [versione]
+# Uso: ./build.sh [--install] [versione]
+# --install: dopo la build mette l'AppImage in ~/.local/opt (senza sudo).
 #
 # Versione: <base upstream>-fork.<N>, es. 1.12.0-fork.1 (semver non ammette
 # quattro numeri). La base sta in .release-base. Senza argomento crea una
@@ -10,8 +11,14 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
-  sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
+fi
+
+INSTALL=0
+if [[ "${1:-}" == "--install" ]]; then
+  INSTALL=1
+  shift
 fi
 
 for cmd in node pnpm rpmbuild; do
@@ -48,3 +55,34 @@ mkdir -p dist
 cp desktop/release/*.AppImage desktop/release/*.rpm dist/
 ls -lh dist
 echo "Build $VERSION completata"
+
+install_user() {
+app_dir="$HOME/.local/opt/bitchord-pc"
+desktop_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+
+image=$(ls dist/*.AppImage)
+
+mkdir -p "$app_dir" "$desktop_dir"
+# Copia e poi rinomina: funziona anche se l'app è aperta
+install -m 755 "$image" "$app_dir/BitChord.AppImage.new"
+mv "$app_dir/BitChord.AppImage.new" "$app_dir/BitChord.AppImage"
+install -m 644 desktop/build/icon.png "$app_dir/icon.png"
+
+cat > "$desktop_dir/bitchord-pc.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=BitChord
+Exec="$app_dir/BitChord.AppImage" %U
+Icon=$app_dir/icon.png
+Categories=AudioVideo;Audio;Player;
+StartupWMClass=bitchord-pc
+Terminal=false
+EOF
+
+command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1 || true
+echo "Installata $(basename "$image") in $app_dir"
+}
+
+if (( INSTALL )); then
+  install_user
+fi
