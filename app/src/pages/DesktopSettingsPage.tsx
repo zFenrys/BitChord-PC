@@ -1,4 +1,4 @@
-import { Bell, Monitor } from 'lucide-react';
+import { Bell, Monitor, Palette } from 'lucide-react';
 import { PageHeader } from '@/components/PageHeader';
 import { desktop, useDesktopSettings, useSetDesktopSettings } from '@/desktop';
 import { Toggle } from './IntegrationSettings';
@@ -46,6 +46,16 @@ export default function DesktopSettingsPage() {
             />
           ))}
         </section>
+        {desktop?.platform === 'linux' && (
+          <section className={settingsUi.group}>
+            <Toggle
+              label="Follow KDE Accent Colour"
+              icon={<Palette size={18} />}
+              checked={settings.data?.followKdeAccent ?? false}
+              onChange={(on) => set.mutate({ followKdeAccent: on })}
+            />
+          </section>
+        )}
       </div>
     </div>
   );

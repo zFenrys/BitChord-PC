@@ -24,6 +24,8 @@ export interface DesktopSettings {
   notifyArtist?: boolean;
   notifyAlbum?: boolean;
   notifyCover?: boolean;
+  /** Linux: use KDE's accent as the key colour. */
+  followKdeAccent?: boolean;
 }
 
 /** Bit-Perfect is Windows-only (WASAPI Exclusive). */
@@ -243,6 +245,7 @@ interface DesktopApi {
     sendTrayRpcResult?(result: TrayRpcResult): void;
   };
   windowControls?: WindowControls;
+  kdeAccent?(): Promise<[number, number, number] | null>;
   window?: DesktopWindow;
   openExternal?(url: string): void;
   exclusiveAudio?: {

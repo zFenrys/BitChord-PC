@@ -14,6 +14,7 @@ import { installRules } from '../../extension/lib/rules';
 import { installEngine, type RequestContext } from './dnr';
 import { releaseMemoryWhileHidden } from './memory';
 import { attachTrayWindow, closeToTray, flushDesktopSettings, onSessionEnd, resolveTrayRpc, settingsNow, setUpTray, updateTrayPlayback } from './tray';
+import { kdeAccent } from './kdeAccent';
 import { notifyTrackChange } from './trackNotifications';
 import { setUpThumbar, type ThumbarController } from './thumbar';
 import { ensureAppFolders } from './appPaths';
@@ -349,6 +350,7 @@ app.on('second-instance', showMainWindow);
 async function serveDesktopSettings(): Promise<void> {
   const update = await setUpTray(() => mainWindow, createMainWindow);
   const deviceHeading = detectDesktopLogHeading(app.getVersion());
+  ipcMain.handle('bitchord-desktop:kde-accent', (event) => (fromPage(event) ? kdeAccent() : null));
   ipcMain.handle('bitchord-desktop:settings', (event) => (fromPage(event) ? settingsNow() : null));
   ipcMain.handle('bitchord-desktop:set-settings', (event, change: unknown) =>
     fromPage(event) && change && typeof change === 'object' ? update(change) : null,
