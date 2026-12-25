@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { VolumeIcon } from '@/components/icons/Transport';
 import { usePlayer } from '@/state/player';
+import { wheelStep } from './wheelStep';
 import { nextVolumeFromWheel } from './wheelVolume';
 
 /**
@@ -62,7 +63,7 @@ function useVolumeWheel(onStep: () => void) {
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       const { volume, setVolume } = usePlayer.getState();
-      const next = nextVolumeFromWheel(volume, e.deltaY);
+      const next = nextVolumeFromWheel(volume, e.deltaY, wheelStep());
       if (next === volume) return;
       e.preventDefault();
       onStep();

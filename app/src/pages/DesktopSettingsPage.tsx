@@ -56,6 +56,23 @@ export default function DesktopSettingsPage() {
             />
           </section>
         )}
+        <section className={settingsUi.group}>
+          <label className={settingsUi.controlRow}>
+            <span className={settingsUi.rowText}>
+              <span>Mouse Wheel Volume Step</span>
+            </span>
+            <select
+              value={settings.data?.volumeWheelStep ?? 5}
+              onChange={(e) => set.mutate({ volumeWheelStep: Number(e.currentTarget.value) })}
+            >
+              {[1, 2, 5, 10].map((step) => (
+                <option key={step} value={step}>
+                  {step}%
+                </option>
+              ))}
+            </select>
+          </label>
+        </section>
       </div>
     </div>
   );

@@ -26,6 +26,8 @@ export interface DesktopSettings {
   notifyCover?: boolean;
   /** Linux: use KDE's accent as the key colour. */
   followKdeAccent?: boolean;
+  /** Percent the volume moves per wheel notch. */
+  volumeWheelStep?: number;
 }
 
 /** Bit-Perfect is Windows-only (WASAPI Exclusive). */

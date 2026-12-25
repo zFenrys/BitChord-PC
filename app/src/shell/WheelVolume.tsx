@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePlayer } from '@/state/player';
+import { wheelStep } from './wheelStep';
 import { nextVolumeFromWheel } from './wheelVolume';
 
 /** Wheel distance for one step: a mouse notch passes it at once, a touchpad adds up to it. */
@@ -26,7 +27,7 @@ export function WheelVolume({ onBarStep }: { onBarStep: () => void }) {
       travelled += e.deltaMode === 0 ? e.deltaY : e.deltaY * NOTCH;
       if (Math.abs(travelled) < NOTCH) return;
       const { volume, muted, setVolume } = usePlayer.getState();
-      const next = nextVolumeFromWheel(muted ? 0 : volume, travelled);
+      const next = nextVolumeFromWheel(muted ? 0 : volume, travelled, wheelStep());
       travelled = 0;
       setVolume(next);
       if (area.hasAttribute('data-player-pill')) return onBarStep();

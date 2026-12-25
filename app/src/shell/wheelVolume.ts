@@ -8,8 +8,8 @@ export const WHEEL_VOLUME_STEP = 0.05;
  * Pure and store-free on purpose: the test suite runs in node, and the
  * player store touches `window` at import time.
  */
-export function nextVolumeFromWheel(volume: number, deltaY: number): number {
+export function nextVolumeFromWheel(volume: number, deltaY: number, step = WHEEL_VOLUME_STEP): number {
   if (deltaY === 0) return volume;
-  const next = volume + (deltaY < 0 ? WHEEL_VOLUME_STEP : -WHEEL_VOLUME_STEP);
+  const next = volume + (deltaY < 0 ? step : -step);
   return Math.round(Math.min(1, Math.max(0, next)) * 100) / 100;
 }

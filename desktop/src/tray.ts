@@ -32,6 +32,7 @@ export interface DesktopSettings {
   notifyAlbum: boolean;
   notifyCover: boolean;
   followKdeAccent: boolean;
+  volumeWheelStep: number;
 }
 
 export type TrayRepeatMode = 'off' | 'all' | 'one';
@@ -94,6 +95,7 @@ const DEFAULTS: DesktopSettings = {
   notifyAlbum: true,
   notifyCover: true,
   followKdeAccent: false,
+  volumeWheelStep: 5,
 };
 const TRAY_POPUP_WIDTH = 268;
 const TRAY_POPUP_DEFAULT_HEIGHT = 290;
@@ -626,6 +628,7 @@ export async function setUpTray(
       ...(typeof change.notifyAlbum === 'boolean' && { notifyAlbum: change.notifyAlbum }),
       ...(typeof change.notifyCover === 'boolean' && { notifyCover: change.notifyCover }),
       ...(typeof change.followKdeAccent === 'boolean' && { followKdeAccent: change.followKdeAccent }),
+      ...([1, 2, 5, 10].includes(change.volumeWheelStep as number) && { volumeWheelStep: change.volumeWheelStep }),
       ...('bitPerfectDeviceId' in change && {
         bitPerfectDeviceId:
           typeof change.bitPerfectDeviceId === 'string' && change.bitPerfectDeviceId.trim()
