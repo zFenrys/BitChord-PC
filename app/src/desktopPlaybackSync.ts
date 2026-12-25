@@ -457,6 +457,9 @@ export function useDesktopPlaybackSync(onNavigate?: (to: string) => void): void 
       const radioActive = Boolean(
         canRadio && (s.radioActive || s.queue[s.index]?.source?.type === 'radio'),
       );
+      // The queue's row carries the album, when it is the track playing.
+      const entry = s.queue[s.index]?.track;
+      const album = entry && entry.videoId === videoId ? entry.album?.name : undefined;
       playbackApi.updateTray?.({
         hasTrack: s.nowPlaying !== null,
         playing: s.status === 'playing' || s.status === 'buffering',
@@ -471,6 +474,7 @@ export function useDesktopPlaybackSync(onNavigate?: (to: string) => void): void 
         title: s.nowPlaying?.title ?? null,
         artist: s.nowPlaying?.artist ?? null,
         artworkUrl: s.nowPlaying?.artworkUrl ?? null,
+        ...(album && { album }),
       });
     };
 
