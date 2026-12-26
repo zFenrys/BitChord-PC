@@ -30,15 +30,17 @@ export function createSniTray(icon: NativeImage, handlers: SniHandlers) {
   let tooltip = 'BitChord';
   let pix = pixmaps(icon);
   let items: MenuItemConstructorOptions[] = [];
+  // Ids are never reused: the panel keeps what an id was (a separator stays one).
+  let lastId = 0;
+  let shownMenu = '';
   let byId = new Map<number, MenuItemConstructorOptions>();
   let revision = 1;
   let travelled = 0;
 
   function layout(): Layout {
     byId = new Map();
-    let id = 0;
     const node = (item: MenuItemConstructorOptions): Layout => {
-      const own = ++id;
+      const own = ++lastId;
       byId.set(own, item);
       const children = Array.isArray(item.submenu) ? item.submenu : [];
       const props: Record<string, unknown> = {};
@@ -56,6 +58,7 @@ export function createSniTray(icon: NativeImage, handlers: SniHandlers) {
     const root = { 'children-display': new Variant('s', 'submenu') };
     return [0, root, items.map((i) => new Variant('(ia{sv}av)', node(i)))];
   }
+  let current = layout();
 
   class Item extends Interface {
     Category = 'ApplicationStatus';
@@ -93,7 +96,7 @@ export function createSniTray(icon: NativeImage, handlers: SniHandlers) {
     Version = 3;
     Status = 'normal';
     GetLayout() {
-      return [revision, layout()];
+      return [revision, current];
     }
     GetGroupProperties(ids: number[]) {
       const all: [number, Record<string, unknown>][] = [];
@@ -101,7 +104,7 @@ export function createSniTray(icon: NativeImage, handlers: SniHandlers) {
         if (!ids.length || ids.includes(id)) all.push([id, props]);
         children.forEach((c) => walk((c as { value: Layout }).value));
       };
-      walk(layout());
+      walk(current);
       return all;
     }
     Event(id: number, type: string) {
@@ -175,8 +178,12 @@ export function createSniTray(icon: NativeImage, handlers: SniHandlers) {
     },
     update(image: NativeImage, template: MenuItemConstructorOptions[]) {
       pix = pixmaps(image);
-      items = template;
       item.NewIcon();
+      const next = JSON.stringify(template);
+      if (next === shownMenu) return;
+      shownMenu = next;
+      items = template;
+      current = layout();
       menu.LayoutUpdated();
     },
     destroy() {
